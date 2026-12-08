@@ -19,6 +19,17 @@ export function isIsolatedArabicChar(char) {
 }
 
 /**
+ * Check whether an Arabic character cannot join to either neighbor.
+ * This is narrower than isIsolatedArabicChar(): right-joining letters such
+ * as dal, reh, zain and alef still connect to the preceding character.
+ * @param {string} c a single char
+ * @returns {boolean}
+ */
+export function isNonJoiningArabicChar(c) {
+    return c === 'ء';
+}
+
+/**
  * Check if a char is an Arabic Tashkeel char
  * @param {string} c a single char
  */

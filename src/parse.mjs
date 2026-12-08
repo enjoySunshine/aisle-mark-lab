@@ -912,11 +912,17 @@ Parser.prototype.parseTupleVariationStore = function(tableOffset, axisCount, fla
                         const glyph = glyphs.get(glyphIndex);
                         // make sure the path is available
                         glyph.path;
-                        pointsCount = glyph.points.length;
-                        // add 4 phantom points, see https://learn.microsoft.com/en-us/typography/opentype/spec/tt_instructing_glyphs#phantoms
-                        // @TODO: actually generate these points from glyph.getBoundingBox() and glyph.getMetrics(),
-                        // as they may be influenced by variation as well
-                        pointsCount+= 4;
+                        if (glyph.isComposite) {
+                            // In gvar, a composite glyph's coordinate array is its
+                            // component offsets followed by the four phantom points.
+                            pointsCount = glyph.components.length + 4;
+                        } else {
+                            pointsCount = glyph.points.length;
+                            // add 4 phantom points, see https://learn.microsoft.com/en-us/typography/opentype/spec/tt_instructing_glyphs#phantoms
+                            // @TODO: actually generate these points from glyph.getBoundingBox() and glyph.getMetrics(),
+                            // as they may be influenced by variation as well
+                            pointsCount += 4;
+                        }
                     }
                 } else if (flavor === 'cvar') {
                     pointsCount = glyphs.length; // glyphs here is actually font.tables.cvt

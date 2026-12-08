@@ -220,14 +220,24 @@ export class VariationProcessor {
      */
     transformComponents(glyph, transformedPoints, coords, tuplePoints, header, factor) {
         let pointsIndex = 0;
-        for(let c = 0; c < glyph.components.length; c++) {
-            const component = glyph.components[c];
+        for(let componentIndex = 0; componentIndex < glyph.components.length; componentIndex++) {
+            const component = glyph.components[componentIndex];
             const componentGlyph = this.font.glyphs.get(component.glyphIndex);
             const componentTransform = copyComponent(component);
-            const deltaIndex = tuplePoints.indexOf(c);
-            if(deltaIndex > -1) {
-                componentTransform.dx += Math.round(header.deltas[deltaIndex] * factor);
-                componentTransform.dy += Math.round(header.deltasY[deltaIndex] * factor);
+
+            // For composite glyphs, gvar's coordinate array contains the component
+            // offsets followed by four phantom points. Explicit point numbers refer
+            // to that same component/phantom coordinate space.
+            let deltaPosition = -1;
+            if (tuplePoints && tuplePoints.length > 0) {
+                deltaPosition = tuplePoints.indexOf(componentIndex);
+            } else if (header.deltas) {
+                deltaPosition = componentIndex;
+            }
+
+            if (deltaPosition !== -1 && header.deltas[deltaPosition] !== undefined) {
+                componentTransform.dx += Math.round(header.deltas[deltaPosition] * factor);
+                componentTransform.dy += Math.round((header.deltasY[deltaPosition] || 0) * factor);
             }
             const transformedComponentPoints = transformPoints(this.getTransform(componentGlyph, coords).points, componentTransform);
             transformedPoints.splice(pointsIndex, transformedComponentPoints.length, ...transformedComponentPoints);

@@ -3,7 +3,7 @@
  */
 
 import { ContextParams } from '../../tokenizer.mjs';
-import { isIsolatedArabicChar, isTashkeelArabicChar } from '../../char.mjs';
+import { isIsolatedArabicChar, isTashkeelArabicChar, isNonJoiningArabicChar } from '../../char.mjs';
 import { SubstitutionAction } from '../featureQuery.mjs';
 import applySubstitution from '../applySubstitution.mjs';
 
@@ -32,7 +32,15 @@ function willConnectNext(charContextParams) {
     for (let i = 0; i < charContextParams.lookahead.length; i++) {
         const nextChar = charContextParams.lookahead[i];
         const tashkeel = isTashkeelArabicChar(nextChar);
-        if (!tashkeel) return true;
+        if (!tashkeel) {
+            // A non-joining character such as hamza cannot receive the
+            // connection from the current letter. Right-joining letters
+            // (dal, reh, zain, alef, ...) can still connect to their prev.
+            if (isNonJoiningArabicChar(nextChar)) {
+                return false;
+            }
+            return true;
+        }
     }
     return false;
 }
